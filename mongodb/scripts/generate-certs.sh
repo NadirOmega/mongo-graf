@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-if oc get secret mongodb-tls >/dev/null 2>&1; then echo 'Existing TLS secret retained'; exit 0; fi
+if [[ -n "$(oc get secret mongodb-tls --ignore-not-found -o name)" ]]; then echo 'Existing TLS secret retained'; exit 0; fi
+if [[ -n "$(oc get pvc data-mongodb-0 --ignore-not-found -o name)" || -n "$(oc get sts mongodb --ignore-not-found -o name)" ]]; then
+  echo 'Restore original TLS secret before proceeding' >&2; exit 1
+fi
 HOST=$(oc get route mongodb -o jsonpath='{.spec.host}')
 [[ -n "$HOST" ]]
 TMP=$(mktemp -d)

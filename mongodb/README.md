@@ -1,10 +1,13 @@
-# mongodb
-Installation indépendante, namespace existant, sans opérateur.
+# mongodb — ROSA sandbox
+
+Installation indépendante, sans opérateur. Registry interne accessible depuis Skopeo, droits namespace, stockage par défaut, SCC restricted-v2 à valider.
+
 ```bash
 bash scripts/import-images.sh
+bash scripts/init.sh
 bash scripts/install.sh
 bash scripts/test.sh
 bash scripts/export-config.sh
 ```
-Le registry interne doit être accessible depuis le poste Skopeo. Si nécessaire utiliser un accès autorisé par la plateforme. L'image importée est résolue via ImageStream local. Vérifier les quotas, la SCC restricted-v2 et le stockage par défaut. Cible sandbox mono-réplica sans HA. TLS externe avec CA locale et SNI; interne sans TLS obligatoire. Tester depuis un client extérieur.
-Nettoyage: `bash scripts/force-clean.sh` (PVC conservé); ajouter `--delete-data` uniquement pour supprimer les données.
+
+Soft clean : bash scripts/soft-clean.sh (alias clean.sh), puis bash scripts/install.sh. PVC, Secrets, Route conservés. Force clean : bash scripts/force-clean.sh, confirmation explicite, puis init et install. Suppression physique selon politique de stockage. Si un Secret manque alors qu'un PVC existe, restaurer le Secret original. Aucun backup externe automatique. MongoDB TLS externe via SNI, CA locale, interne sans TLS obligatoire. Tests réels ROSA à effectuer.

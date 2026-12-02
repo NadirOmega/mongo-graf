@@ -3,14 +3,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 oc get resourcequota
 oc get istag mongodb:sandbox
-oc apply -f manifests/service.yaml -f manifests/headless-service.yaml -f manifests/route.yaml -f manifests/configmap.yaml
-bash scripts/generate-certs.sh
-if ! oc get secret mongodb-auth >/dev/null 2>&1; then
-  read -r -p 'MongoDB admin username: ' USERNAME
-  read -r -s -p 'MongoDB admin password: ' PASSWORD; echo
-  [[ -n "$USERNAME" && -n "$PASSWORD" ]]
-  oc create secret generic mongodb-auth --from-literal=username="$USERNAME" --from-literal=password="$PASSWORD"
-fi
-oc apply -f manifests/statefulset.yaml
+for secret in mongodb-auth mongodb-tls; do
+  [[ -n "$(oc get secret "$secret" --ignore-not-found -o name)" ]] || { echo "Missing $secret; restore original secret if data exists" >&2; exit 1; }
+done
+oc get pvc data-mongodb-0 >/dev/null
+oc get route mongodb >/dev/null
+oc apply -f manifests/configmap.yaml -f manifests/service.yaml -f manifests/headless-service.yaml -f manifests/statefulset.yaml
 oc rollout status statefulset/mongodb --timeout=300s
-

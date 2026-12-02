@@ -1,3 +1,4 @@
 # MongoDB et Grafana sur OpenShift ROSA
+
 Deux installations indépendantes : [MongoDB](mongodb/README.md) et [Grafana](grafana/README.md).
-Images MongoDB UBI9 et Grafana RHEL9, Skopeo, registry interne, services et routes. Cible sandbox, sans opérateur ni droits cluster-admin. Les tests sur le cluster restent à effectuer. Aucun secret versionné.
+Dans chaque dossier : import-images.sh, init.sh, install.sh, test.sh. Soft-clean (alias clean.sh) conserve PVC, Secrets et Routes ; install.sh réinstalle sans rotation. Force-clean supprime les ressources persistantes après confirmation. Aucun nettoyage croisé. Tests ROSA à réaliser.
