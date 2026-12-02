@@ -1,0 +1,13 @@
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: mongodb
+spec:
+  to:
+    kind: Service
+    name: mongodb
+  port:
+    targetPort: mongo
+  tls:
+    termination: passthrough
+    insecureEdgeTerminationPolicy: None
