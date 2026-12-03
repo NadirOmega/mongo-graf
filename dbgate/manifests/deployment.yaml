@@ -1,0 +1,75 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dbgate
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: dbgate
+  template:
+    metadata:
+      labels:
+        app: dbgate
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: dbgate
+          image: dbgate:7.3.7-alpine
+          imagePullPolicy: Always
+          envFrom:
+            - configMapRef:
+                name: dbgate-config
+          env:
+            - name: LOGIN
+              valueFrom:
+                secretKeyRef:
+                  name: dbgate-auth
+                  key: username
+            - name: PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: dbgate-auth
+                  key: password
+            - name: URL_mongo
+              valueFrom:
+                secretKeyRef:
+                  name: dbgate-mongodb
+                  key: uri
+          ports:
+            - name: http
+              containerPort: 3000
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 768Mi
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+            seccompProfile:
+              type: RuntimeDefault
+          startupProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            tcpSocket:
+              port: http
+          livenessProbe:
+            tcpSocket:
+              port: http
+          volumeMounts:
+            - name: data
+              mountPath: /home/dbgate
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: dbgate-data
